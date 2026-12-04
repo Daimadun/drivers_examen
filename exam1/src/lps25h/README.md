@@ -23,3 +23,10 @@ Standard interface (hwmon):
   knowing the sensor. lps25h_app looks for the hwmon device by name and
   falls back to /dev/lps25h. Sensor driver (kernel) and fan policy
   (user space) are split.
+Ambient temperature correction (user space only, driver unchanged):
+  The LPS25H die is heated by the Raspberry Pi CPU under the Sense HAT
+  (sensor ~35 C, CPU ~50 C, room ~24 C). lps25h_app reads the CPU
+  temperature from hwmon "cpu_thermal" and estimates:
+    T_ambient = T_sensor - (T_cpu - T_sensor) / factor   (factor = 1.5, empirical)
+  Fan: ON when T_ambient > threshold, OFF when T_ambient < threshold - 1 C.
+  Usage: lps25h_app [threshold_degC] [count] [factor]   (factor 0 = raw value)
