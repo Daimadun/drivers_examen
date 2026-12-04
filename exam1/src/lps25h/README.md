@@ -16,3 +16,10 @@ Installed on the board:
   /lib/modules/$(uname -r)/extra/lps25h.ko + /etc/modules-load.d/lps25h.conf
   /boot/overlays/lps25h.dtbo + "dtoverlay=lps25h" in /boot/config.txt
   /usr/bin/lps25h_app
+Standard interface (hwmon):
+  The driver also registers a hwmon device named "lps25h":
+  /sys/class/hwmon/hwmonX/temp1_input (milli-degC), so any standard tool
+  (lm-sensors, fancontrol) or the future fan controller can read it without
+  knowing the sensor. lps25h_app looks for the hwmon device by name and
+  falls back to /dev/lps25h. Sensor driver (kernel) and fan policy
+  (user space) are split.
