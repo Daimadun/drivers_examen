@@ -1,0 +1,18 @@
+# LPS25H temperature driver
+
+- lps25h.ko   : I2C driver (i2c-1, addr 0x5c, WHO_AM_I 0xBD). Powers the sensor
+                (CTRL_REG1 = 0x94 : PD=1, ODR=1 Hz, BDU=1), reads TEMP_OUT_L/H
+                (0x2B/0x2C), T = 42.5 + raw/480 degC. Exposes /dev/lps25h
+                (misc device), read returns the temperature in milli-degC.
+- lps25h.dtbo : overlay declaring the sensor on &i2c1 @0x5c (compatible "waddah,lps25h").
+- lps25h_app  : user-space application (future fan controller). Reads /dev/lps25h,
+                prints the temperature and the fan decision.
+                Usage: lps25h_app [threshold_degC] [count]   (count 0 = forever)
+
+Build (container): make -C /opt/toolchain SRCDIR=$PWD
+                   arm-buildroot-linux-gnueabihf-gcc -O2 -Wall -o lps25h_app lps25h_app.c
+
+Installed on the board:
+  /lib/modules/$(uname -r)/extra/lps25h.ko + /etc/modules-load.d/lps25h.conf
+  /boot/overlays/lps25h.dtbo + "dtoverlay=lps25h" in /boot/config.txt
+  /usr/bin/lps25h_app
